@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>godot-correctness-mcp</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:48px 24px}
+h1{font-size:2rem;margin:0 0 8px}
+.desc{color:#9da7b3;font-size:1.1rem;margin:0 0 8px}
+.forknote{background:#1c2129;border:1px solid #30363d;border-radius:8px;padding:10px 14px;color:#9da7b3;font-size:.9rem;margin:16px 0}
+.forknote a{color:#6ea8fe}
+article{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:24px 28px;margin-top:20px}
+article h1,article h2,article h3{margin-top:1.2em}
+article a{color:#6ea8fe}
+article img{max-width:100%}
+article pre{background:#0d1117;padding:12px;border-radius:8px;overflow-x:auto}
+article code{background:#1c2129;padding:2px 6px;border-radius:4px;font-size:.9em}
+article pre code{background:none;padding:0}
+footer{margin-top:28px;font-size:.95rem}
+footer a{color:#6ea8fe;text-decoration:none;border:1px solid #30363d;border-radius:8px;padding:10px 16px;display:inline-block}
+</style></head><body><main>
+<h1>godot-correctness-mcp</h1>
+<p class="desc">Offline static correctness MCP server for Godot 4.x GDScript projects</p>
+<div class="forknote">This is a fork of <a href="https://github.com/TMHSDigital/godot-correctness-mcp">TMHSDigital/godot-correctness-mcp</a>, kept for reference and contributions. It is not an original project.</div>
+<article><h1>godot-correctness-mcp</h1>
+<p><strong>Offline static correctness MCP server for Godot 4.x GDScript projects</strong></p>
+<p><a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/6ccaad3ae29e1917e1dcfd08f5b9bde0c0fca6e50cdd3d05cc872f9bbbc3d924/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6c6963656e73652d43432d2d42592d2d4e432d2d4e442d2d342e302d677265656e"><img src="https://camo.githubusercontent.com/6ccaad3ae29e1917e1dcfd08f5b9bde0c0fca6e50cdd3d05cc872f9bbbc3d924/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6c6963656e73652d43432d2d42592d2d4e432d2d4e442d2d342e302d677265656e" alt="License: CC-BY-NC-ND-4.0" data-canonical-src="https://img.shields.io/badge/license-CC--BY--NC--ND--4.0-green" style="max-width: 100%;"></a><br>
+<a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/ec5dc6423561f95a45e7d2a148a6fe15d0eb1fd37c0cb5c2850e8a77f59fa861/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f76657273696f6e2d302e322e302d626c7565"><img src="https://camo.githubusercontent.com/ec5dc6423561f95a45e7d2a148a6fe15d0eb1fd37c0cb5c2850e8a77f59fa861/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f76657273696f6e2d302e322e302d626c7565" alt="Version" data-canonical-src="https://img.shields.io/badge/version-0.2.0-blue" style="max-width: 100%;"></a></p>
+<hr>
+<p>A Model Context Protocol server (and <code class="notranslate">gdcorrect</code> CLI) that statically checks the<br>
+correctness of Godot 4.x GDScript projects. It runs <strong>headless, offline, and in<br>
+CI</strong> — it never launches the editor, never needs a running Godot instance, and<br>
+never touches the network at runtime.</p>
+<h2>Three pillars</h2>
+<ol>
+<li><strong>GDScript linting</strong> — anti-pattern detection via a committed tree-sitter<br>
+grammar (WASM). Rules like <code class="notranslate">delta-misuse</code>, <code class="notranslate">get-node-in-process</code>,<br>
+<code class="notranslate">missing-onready</code>, <code class="notranslate">untyped-declaration</code>, <code class="notranslate">await-misuse</code>, <code class="notranslate">stringly-nodepath</code>,<br>
+<code class="notranslate">connect-without-disconnect</code>, <code class="notranslate">float-grid-equality</code>, plus the<br>
+<code class="notranslate">removed-api-usage</code> check against the Godot version your project declares. See <a href="docs/lint.md">docs/lint.md</a>.</li>
+<li><strong>Cross-version API lookup &amp; diff</strong> — query classes/methods/properties/signals<br>
+and diff the API between Godot <strong>4.4</strong> and <strong>4.5</strong>, from committed offline<br>
+symbol databases. See <a href="docs/symbol-db.md">docs/symbol-db.md</a>.</li>
+<li><strong>Scene / resource / registry analysis</strong> — validate <code class="notranslate">.tscn</code>, <code class="notranslate">.tres</code>, and<br>
+<code class="notranslate">project.godot</code>, including deep validation of data-driven <code class="notranslate">.tres</code> registries<br>
+(the dangling-path check). See <a href="docs/scenes.md">docs/scenes.md</a>.</li>
+</ol>
+<h2>Non-goals</h2>
+<ul>
+<li><strong>No live bridge.</strong> It does not connect to a running editor or game.</li>
+<li><strong>No editor plugin.</strong> Nothing to install inside Godot.</li>
+<li><strong>No C#.</strong> GDScript only.</li>
+<li><strong>Nothing older than Godot 4.4.</strong> Symbol data is pinned to 4.4 and 4.5.</li>
+</ul>
+<p>This is deliberately the complement to the live-session Godot MCP tools: it is the<br>
+one you run in CI and headless pipelines.</p>
+<h2>Installation</h2>
+<p>As an MCP server (Claude Desktop / Cursor <code class="notranslate">mcpServers</code> config):</p>
+<div class="highlight highlight-source-json"><pre class="notranslate">{
+  <span class="pl-ent">"mcpServers"</span>: {
+    <span class="pl-ent">"godot-correctness"</span>: {
+      <span class="pl-ent">"command"</span>: <span class="pl-s"><span class="pl-pds">"</span>npx<span class="pl-pds">"</span></span>,
+      <span class="pl-ent">"args"</span>: [<span class="pl-s"><span class="pl-pds">"</span>-y<span class="pl-pds">"</span></span>, <span class="pl-s"><span class="pl-pds">"</span>@tmhs/godot-correctness-mcp<span class="pl-pds">"</span></span>]
+    }
+  }
+}</pre></div>
+<p>As a CLI:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npx -y -p @tmhs/godot-correctness-mcp@^0.2 gdcorrect lint <span class="pl-c1">.</span> --format json</pre></div>
+<h2>MCP surface</h2>
+<p><strong>Tools:</strong> <code class="notranslate">server_info</code>; <code class="notranslate">api_symbol_lookup</code>, <code class="notranslate">api_class_summary</code>, <code class="notranslate">api_diff</code>;<br>
+<code class="notranslate">lint_file</code>, <code class="notranslate">lint_project</code>, <code class="notranslate">list_rules</code>; <code class="notranslate">validate_scenes</code>, <code class="notranslate">validate_project_config</code>,<br>
+<code class="notranslate">validate_registries</code>, <code class="notranslate">project_report</code>. The lint, validate, and report tools take an<br>
+optional <code class="notranslate">baseline</code> file (the one <code class="notranslate">gdcorrect --write-baseline</code> writes) to return only new<br>
+findings; <code class="notranslate">list_rules</code> (and <code class="notranslate">gdcorrect rules</code>) lists every rule id with its default and<br>
+per-project severity.</p>
+<p><strong>Resources:</strong> curated GDScript skill snippets under <code class="notranslate">skill://</code> (data-driven<br>
+resources, signal hygiene, typed GDScript, preload vs load).</p>
+<h2>CLI and CI</h2>
+<p><code class="notranslate">gdcorrect &lt;command&gt; &lt;projectPath&gt; [options]</code>, where <code class="notranslate">&lt;command&gt;</code> is<br>
+<code class="notranslate">lint</code>, <code class="notranslate">validate-scenes</code>, <code class="notranslate">validate-project</code>, <code class="notranslate">validate-registries</code>, or <code class="notranslate">report</code><br>
+(<code class="notranslate">gdcorrect --help</code> lists them all).</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">-f</code>, <code class="notranslate">--format json|pretty|sarif|github</code></td>
+<td>Output format (default <code class="notranslate">json</code>). <code class="notranslate">sarif</code> emits SARIF 2.1.0 for GitHub code scanning; <code class="notranslate">github</code> prints workflow-command annotations that show inline on pull requests with no upload step.</td>
+</tr>
+<tr>
+<td><code class="notranslate">--fail-on error|warning|info|none</code></td>
+<td>Lowest severity that fails the run (default <code class="notranslate">error</code>).</td>
+</tr>
+<tr>
+<td><code class="notranslate">--baseline &lt;file&gt;</code> / <code class="notranslate">--write-baseline &lt;file&gt;</code></td>
+<td>Report only new findings / record the current ones (see below).</td>
+</tr>
+<tr>
+<td><code class="notranslate">--fix</code></td>
+<td><code class="notranslate">lint</code> only: apply machine-applicable fixes in place (<code class="notranslate">missing-onready</code> adds <code class="notranslate">@onready</code>; <code class="notranslate">stringly-nodepath</code> turns a plain <code class="notranslate">get_node("A/B")</code> into <code class="notranslate">$A/B</code>), then report what remains.</td>
+</tr>
+<tr>
+<td><code class="notranslate">--files a.gd,b.gd</code> / <code class="notranslate">--changed-since &lt;git-ref&gt;</code></td>
+<td><code class="notranslate">lint</code> only: check just these files, or files changed since a ref (plus uncommitted and untracked ones). Handy for pre-commit hooks and PR CI. <code class="notranslate">--files</code> paths resolve against the current directory or the project root; paths that match no included script are reported on stderr, and a run where none match is a usage error (exit 2).</td>
+</tr>
+<tr>
+<td><code class="notranslate">-h</code>, <code class="notranslate">--help</code> / <code class="notranslate">-v</code>, <code class="notranslate">--version</code></td>
+<td>Help / package version.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>Options also accept <code class="notranslate">--flag=value</code>. Unknown options, missing values, and extra<br>
+arguments are rejected. Exit codes: <strong>0</strong> no findings at or above <code class="notranslate">--fail-on</code>,<br>
+<strong>1</strong> otherwise, <strong>2</strong> on a usage, config, or tool error.</p>
+<div class="highlight highlight-source-yaml"><pre class="notranslate"><span class="pl-c"><span class="pl-c">#</span> .github/workflows/godot-correctness.yml</span>
+<span class="pl-ent">jobs</span>:
+  <span class="pl-ent">correctness</span>:
+    <span class="pl-ent">runs-on</span>: <span class="pl-s">ubuntu-latest</span>
+    <span class="pl-ent">steps</span>:
+      - <span class="pl-ent">uses</span>: <span class="pl-s">actions/checkout@v4</span>
+      - <span class="pl-ent">uses</span>: <span class="pl-s">actions/setup-node@v4</span>
+        <span class="pl-ent">with</span>: <span class="pl-s">{ node-version: 22 }</span>
+      - <span class="pl-ent">name</span>: <span class="pl-s">Lint GDScript (fails on error-severity findings)</span>
+        <span class="pl-ent">run</span>: <span class="pl-s">npx -y -p @tmhs/godot-correctness-mcp@^0.2 gdcorrect lint . --format json</span>
+      <span class="pl-c"><span class="pl-c">#</span> Only checks something once registryDirs is set in godot-correctness.config.json.</span>
+      - <span class="pl-ent">name</span>: <span class="pl-s">Validate registries</span>
+        <span class="pl-ent">run</span>: <span class="pl-s">npx -y -p @tmhs/godot-correctness-mcp@^0.2 gdcorrect validate-registries . --format json</span></pre></div>
+<p><strong>Adopting the gate on an existing project:</strong> record today's findings once and<br>
+fail only on new ones.</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">gdcorrect report <span class="pl-c1">.</span> --write-baseline gdcorrect-baseline.json   <span class="pl-c"><span class="pl-c">#</span> commit this file</span>
+gdcorrect report <span class="pl-c1">.</span> --baseline gdcorrect-baseline.json         <span class="pl-c"><span class="pl-c">#</span> in CI</span></pre></div>
+<p>Findings are matched by rule, file, and the text of the flagged line, so edits<br>
+that only shift lines keep matching. Fixed findings show up as stale entries;<br>
+rewrite the baseline to drop them.</p>
+<p>To show findings as pull-request annotations, upload SARIF to code scanning<br>
+(run from the repository root so paths line up):</p>
+<div class="highlight highlight-source-yaml"><pre class="notranslate">    <span class="pl-ent">permissions</span>:
+      <span class="pl-ent">contents</span>: <span class="pl-s">read</span>
+      <span class="pl-ent">security-events</span>: <span class="pl-s">write</span>
+    <span class="pl-ent">steps</span>:
+      - <span class="pl-ent">uses</span>: <span class="pl-s">actions/checkout@v4</span>
+      - <span class="pl-ent">uses</span>: <span class="pl-s">actions/setup-node@v4</span>
+        <span class="pl-ent">with</span>: <span class="pl-s">{ node-version: 22 }</span>
+      - <span class="pl-ent">name</span>: <span class="pl-s">gdcorrect (SARIF)</span>
+        <span class="pl-ent">run</span>: <span class="pl-s">npx -y -p @tmhs/godot-correctness-mcp@^0.2 gdcorrect report . --format sarif &gt; gdcorrect.sarif</span>
+        <span class="pl-ent">continue-on-error</span>: <span class="pl-s">true   </span><span class="pl-c"><span class="pl-c">#</span> let the upload step run; code scanning gates the PR</span>
+      - <span class="pl-ent">uses</span>: <span class="pl-s">github/codeql-action/upload-sarif@v3</span>
+        <span class="pl-ent">with</span>: <span class="pl-s">{ sarif_file: gdcorrect.sarif }</span></pre></div>
+<h2>Configuration</h2>
+<p>Place <code class="notranslate">godot-correctness.config.json</code> at your project root (see<br>
+<a href="godot-correctness.config.example.json"><code class="notranslate">godot-correctness.config.example.json</code></a>):<br>
+enable/disable rules, override severities, set include/exclude globs, and declare<br>
+<code class="notranslate">registryDirs</code> / <code class="notranslate">pathPropertyPatterns</code> for registry validation. Full reference in<br>
+<a href="docs/lint.md#configuration">docs/lint.md</a> and <a href="docs/scenes.md#configuration">docs/scenes.md</a>.</p>
+<h2>Symbol database regeneration</h2>
+<p>The API pillar reads committed gzipped symbol DBs generated locally from pinned<br>
+Godot binaries (CI validates them but never runs Godot). Regeneration procedure:<br>
+<a href="docs/symbol-db.md">docs/symbol-db.md</a>.</p>
+<h2>Roadmap</h2>
+<p>See <a href="ROADMAP.md">ROADMAP.md</a> and <a href="BACKLOG.md">BACKLOG.md</a>.</p>
+<h2>Contributing</h2>
+<p>See <a href="CONTRIBUTING.md">CONTRIBUTING.md</a> for guidelines.</p>
+<h2>License</h2>
+<p>CC-BY-NC-ND-4.0 -- see <a href="LICENSE">LICENSE</a> for details. The bundled tree-sitter-gdscript<br>
+grammar and Godot API data are MIT-licensed upstream material; see<br>
+<a href="THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>.</p>
+<hr>
+<p><strong>Built by TMHSDigital</strong></p></article>
+<footer><a href="https://github.com/ZiadtahaM/godot-correctness-mcp">View on GitHub</a></footer>
+</main></body></html>
